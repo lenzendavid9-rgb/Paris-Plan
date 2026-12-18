@@ -149,7 +149,7 @@ const phase=w=>w<=5?'Grundlage':w<=11?'Aufbau':w<=15?'Marathon-spezifisch':w<=17
 const RT={easy:'Lockerer Lauf',steig:'Locker + Steigerungen',int:'Intervalle',tempo:'Tempolauf',mp:'Marathon-Renntempo',long:'Langer Lauf',longmp:'Langer Lauf mit Renntempo-Finish',shake:'Lockerer Lauf mit Renntempo',race:'Paris Marathon'};
 const QUAL=['int','tempo','mp','longmp','race','long'];
 const TPL=['gym:beine','run:0','gym:push','run:1','gym:pull','rest','run:2'];
-const WATCH={'2026-12-01':'Marathon W1: Lockerer Lauf 6 km','2026-12-03':'Marathon W1: Lockerer Lauf 7 km + Steigerungen','2026-12-06':'Marathon W1: Langer Lauf 14 km','2026-12-08':'Marathon W2: Lockerer Lauf 7 km','2026-12-10':'Marathon W2: Intervalle 6x800 m','2026-12-13':'Marathon W2: Langer Lauf 15 km'};
+const WATCH={'2026-12-01':'Marathon W1: Lockerer Lauf 6 km','2026-12-03':'Marathon W1: Lockerer Lauf 7 km + Steigerungen','2026-12-06':'Marathon W1: Langer Lauf 14 km','2026-12-08':'Marathon W2: Lockerer Lauf 7 km','2026-12-10':'Marathon W2: Intervalle 6x800 m','2026-12-13':'Marathon W2: Langer Lauf 15 km','2026-12-20':'Marathon W3: Langer Lauf 16 km','2026-12-22':'Marathon W4: Lockerer Lauf 6 km','2026-12-24':'Marathon W4: 7 km locker + Steigerungen','2026-12-27':'Marathon W4: Langer Lauf 12 km'};
 
 function runInfo(w,i,form){
  let [t,km,sp]=RW[w][i];const p=pb(w);let steps,paces,orig=null;
@@ -476,7 +476,7 @@ function vMehr(){const kg=parseFloat(String(st.kg).replace(',','.'));const g=(a,
  <li><b>Wiederholen mit jedem Objekt in ListeB</b>, gleiche Wenn-Bedingung, aber <b>Datum anpassen</b> mit <b>Subtrahieren</b> (− Tage) – und hier zuerst das <b>Startdatum</b>, dann das <b>Enddatum</b> setzen.</li>
  <li>Fertig. Tipp: einmal mit einem Testtermin ausprobieren.</li></ol>
  <p class="mute">Klappt etwas nicht, schick Claude einen Screenshot vom Kurzbefehl.</p></div></details></div>`;
- h+=`<h2>Uhr</h2><div class="sec sm">Auf deiner Garmin liegen die Läufe bis ${fmt(dnum(2026,11,13),{day:'numeric',month:'long'})}. Für die nächsten schreib Claude: „Schick die nächsten Läufe auf meine Uhr.“ Krafttraining bleibt in dieser App.</div>`;
+ h+=`<h2>Uhr</h2><div class="sec sm">Auf deiner Garmin liegen die Läufe bis ${fmt(dnum(2026,11,27),{day:'numeric',month:'long'})}. Für die nächsten schreib Claude: „Schick die nächsten Läufe auf meine Uhr.“ Krafttraining bleibt in dieser App.</div>`;
  h+=`<h2>Installieren</h2><div class="sec sm">In Safari: <b>Teilen</b> → <b>Zum Home-Bildschirm</b>. Öffne die App danach immer über das Icon – Einträge aus Safari und aus der installierten App werden getrennt gespeichert. Deine Daten liegen nur auf diesem iPhone: mach ab und zu unten eine Sicherung.</div>`;
  h+=`<h2>Daten</h2><div class="sec sm"><p id="sync2">${esc(syncMsg)}</p><button class="btn" data-act="export">Sicherung kopieren</button><p class="mute">Zum Wiederherstellen eine kopierte Sicherung hier einfügen:</p><textarea id="imp" rows="3" aria-label="Sicherung einfügen"></textarea><button class="btn" data-act="import" style="margin-top:8px">Sicherung laden</button><p id="impmsg" class="mute"></p></div>`;
  return h}
