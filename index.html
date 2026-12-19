@@ -339,13 +339,32 @@ const blank=()=>({v:1,u:0,done:{'2026-11-30_2':true,'2026-12-01_1':true,'2026-12
 const mig=()=>{if(st.m1)return;st.order[1]=[2,1,0,3,4,5,6];delete st.done['2026-12-02_4'];delete st.done['2026-12-02_2'];st.done['2026-12-02_0']=true;st.m1=1};
 let st=blank();try{const j=JSON.parse(localStorage.getItem('parisplan1')||'null');if(j&&j.v)st=Object.assign(blank(),j)}catch(e){}mig();
 let ref=null,saving=false,again=false,tmr=0,syncMsg='Gespeichert auf diesem iPhone';
-function save(rer){st.u=Date.now();try{localStorage.setItem('parisplan1',JSON.stringify(st))}catch(e){}clearTimeout(tmr);tmr=setTimeout(pushDb,1200);if(rer)render()}
+function save(rer){st.u=Date.now();try{localStorage.setItem('parisplan1',JSON.stringify(st))}catch(e){}clearTimeout(tmr);tmr=setTimeout(()=>{pushDb();sbPush()},1200);if(rer)render()}
 async function pushDb(){if(!ref)return;if(saving){again=true;return}saving=true;try{await ref.set(JSON.parse(JSON.stringify(st)));setSync('In deinem Claude-Konto gesichert ✓')}catch(e){setSync('Nur auf diesem Gerät gespeichert')}saving=false;if(again){again=false;pushDb()}}
 function setSync(m){syncMsg=m;const el=document.getElementById('sync');if(el)el.textContent=m}
 (async()=>{try{if(!window.claude||!window.claude.use)return;const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
  const r=db.doc('data/users/'+id+'/state');const to=setTimeout(()=>setSync('Cloud gerade nicht erreichbar – speichere lokal'),10000);const s=await r.get();clearTimeout(to);ref=r;
  if(s.exists){const d=s.data();if(d&&d.v&&(d.u||0)>(st.u||0)){st=Object.assign(blank(),JSON.parse(JSON.stringify(d)));mig();try{localStorage.setItem('parisplan1',JSON.stringify(st))}catch(e){}render()}else if((st.u||0)>((d&&d.u)||0))pushDb()}else if(st.u)pushDb();
  setSync('In deinem Claude-Konto gesichert ✓')}catch(e){setSync('Nur auf diesem Gerät gespeichert')}})();
+
+/* ---------- Supabase-Sync (PC <-> Handy) ---------- */
+const SB_URL='https://ybcvbbefdbrgxrnejhil.supabase.co',SB_KEY='sb_publishable_MDswCyfP4Ad9cDmMVqu33Q_pl2MBfau',SB_ON=SB_URL.startsWith('https://');
+let sb=null,sbUser=null,sbBusy=false,sbAgain=false,sbMsg='';
+const sbLinked=()=>{try{return localStorage.getItem('pp_sb_linked')===(sbUser&&sbUser.id)}catch(e){return false}};
+const sbSetLinked=()=>{try{localStorage.setItem('pp_sb_linked',sbUser.id)}catch(e){}};
+function sbLoad(){if(!SB_ON)return;const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';s.onload=()=>sbInit().catch(()=>setSync('Sync gerade nicht erreichbar – gespeichert auf diesem Gerät'));s.onerror=()=>setSync('Offline – gespeichert auf diesem Gerät');document.head.appendChild(s)}
+async function sbInit(){sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'pp-sb-auth'}});
+ const {data}=await sb.auth.getSession();sbUser=data.session?data.session.user:null;
+ sb.auth.onAuthStateChange((ev,s)=>{const was=sbUser&&sbUser.id;sbUser=s?s.user:null;if(sbUser&&sbUser.id!==was)sbPull();if(route==='mehr')render()});
+ if(sbUser)await sbPull();else setSync('Sync aus – unter Mehr → Sync anmelden');if(route==='mehr')render()}
+async function sbPull(){if(!sb||!sbUser)return;try{const {data,error}=await sb.from('plan_state').select('data').eq('user_id',sbUser.id).maybeSingle();if(error)throw error;const r=data&&data.data;
+ if(r&&r.v&&(!sbLinked()||(r.u||0)>(st.u||0))){st=Object.assign(blank(),r);mig();try{localStorage.setItem('parisplan1',JSON.stringify(st))}catch(e){}sbSetLinked();render();setSync('Synchronisiert ✓')}
+ else{sbSetLinked();if(!r||(st.u||0)>(r.u||0))await sbPush();else setSync('Synchronisiert ✓')}}catch(e){setSync('Sync-Fehler – gespeichert auf diesem Gerät')}}
+async function sbPush(){if(!sb||!sbUser||!sbLinked())return;if(sbBusy){sbAgain=true;return}sbBusy=true;try{const {error}=await sb.from('plan_state').upsert({user_id:sbUser.id,data:JSON.parse(JSON.stringify(st)),updated_at:new Date().toISOString()});if(error)throw error;setSync('Synchronisiert ✓')}catch(e){setSync('Sync-Fehler – gespeichert auf diesem Gerät')}sbBusy=false;if(sbAgain){sbAgain=false;sbPush()}}
+async function sbAuth(kind){const em=(document.getElementById('sbem')||{}).value||'',pw=(document.getElementById('sbpw')||{}).value||'';if(!em||pw.length<6){sbMsg='Bitte E-Mail und ein Passwort mit mindestens 6 Zeichen eingeben.';return render()}
+ sbMsg='Moment …';render();try{if(kind==='up'){const {data,error}=await sb.auth.signUp({email:em.trim(),password:pw});if(error)throw error;sbMsg=data.session?'Konto erstellt ✓':'Fast geschafft: bestätige den Link in der E-Mail von Supabase und melde dich dann hier an.'}
+ else{const {error}=await sb.auth.signInWithPassword({email:em.trim(),password:pw});if(error)throw error;sbMsg='Angemeldet ✓'}}catch(e){sbMsg='Das hat nicht geklappt: '+(e&&e.message?e.message:'unbekannter Fehler')}render()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbPull()});
 
 /* ---------- Logik ---------- */
 const ord=w=>st.order[w]||[0,1,2,3,4,5,6];
@@ -478,6 +497,8 @@ function vMehr(){const kg=parseFloat(String(st.kg).replace(',','.'));const g=(a,
  <p class="mute">Klappt etwas nicht, schick Claude einen Screenshot vom Kurzbefehl.</p></div></details></div>`;
  h+=`<h2>Uhr</h2><div class="sec sm">Auf deiner Garmin liegen die Läufe bis ${fmt(dnum(2026,11,27),{day:'numeric',month:'long'})}. Für die nächsten schreib Claude: „Schick die nächsten Läufe auf meine Uhr.“ Krafttraining bleibt in dieser App.</div>`;
  h+=`<h2>Installieren</h2><div class="sec sm">In Safari: <b>Teilen</b> → <b>Zum Home-Bildschirm</b>. Öffne die App danach immer über das Icon – Einträge aus Safari und aus der installierten App werden getrennt gespeichert. Deine Daten liegen nur auf diesem iPhone: mach ab und zu unten eine Sicherung.</div>`;
+ if(SB_ON){h+=`<h2>Sync PC ↔ Handy</h2><div class="sec sm">`+(!sb?'<p class="mute">Verbinde …</p>':sbUser?`<p>Angemeldet als <b>${esc(sbUser.email||'')}</b>. Deine Einträge sind auf allen Geräten gleich, auf denen du hier angemeldet bist.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" data-act="sbnow">Jetzt synchronisieren</button><button class="btn" data-act="sbout">Abmelden</button></div>`
+  :`<p>Melde dich auf jedem Gerät (iPhone und PC) mit derselben E-Mail an – dann sind deine Einträge überall gleich.</p><input id="sbem" type="email" autocomplete="username" placeholder="E-Mail" aria-label="E-Mail"><input id="sbpw" type="password" autocomplete="current-password" placeholder="Passwort (mind. 6 Zeichen)" aria-label="Passwort" style="margin-top:8px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn p" data-act="sbin">Anmelden</button><button class="btn" data-act="sbup">Konto erstellen</button></div>`)+(sbMsg?`<p class="mute">${esc(sbMsg)}</p>`:'')+`</div>`}
  h+=`<h2>Daten</h2><div class="sec sm"><p id="sync2">${esc(syncMsg)}</p><button class="btn" data-act="export">Sicherung kopieren</button><p class="mute">Zum Wiederherstellen eine kopierte Sicherung hier einfügen:</p><textarea id="imp" rows="3" aria-label="Sicherung einfügen"></textarea><button class="btn" data-act="import" style="margin-top:8px">Sicherung laden</button><p id="impmsg" class="mute"></p></div>`;
  return h}
 function render(){const r=(location.hash||'#heute').slice(1);route=['heute','woche','fortschritt','mehr'].includes(r)?r:'heute';
@@ -503,6 +524,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='swapmode'){swapA=swapA===null?-1:null;render()}
  else if(a==='swap'){const d=+v;if(swapA===-1){swapA=d;render()}else if(swapA===d){swapA=-1;render()}else{const o=ord(wkSel).slice();[o[swapA],o[d]]=[o[d],o[swapA]];st.order[wkSel]=o;const b0=S0+(wkSel-1)*7;lastSw={w:wkSel,a:b0+Math.min(swapA,d),b:b0+Math.max(swapA,d)};swapA=null;save(1)}}
  else if(a==='reset'){delete st.order[wkSel];save(1)}
+ else if(a==='sbin'||a==='sbup'){sbAuth(a==='sbup'?'up':'in')}
+ else if(a==='sbnow'){setSync('Synchronisiere …');sbPull()}
+ else if(a==='sbout'){if(sb)sb.auth.signOut().then(()=>{try{localStorage.removeItem('pp_sb_linked')}catch(e){}sbMsg='Abgemeldet. Deine Einträge bleiben auf diesem Gerät.';render()})}
  else if(a==='export'){const txt=JSON.stringify(st);const m=document.getElementById('impmsg');(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>m.textContent='Sicherung kopiert – z. B. in Notizen einfügen.',()=>{document.getElementById('imp').value=txt;m.textContent='Kopieren nicht erlaubt – die Sicherung steht jetzt im Feld oben, dort markieren und kopieren.'})}
  else if(a==='import'){const m=document.getElementById('impmsg');try{const j=JSON.parse(document.getElementById('imp').value);if(!j||!j.v)throw 0;st=Object.assign(blank(),j);save(1)}catch(err){m.textContent='Das sieht nicht nach einer Sicherung aus.'}}});
 document.addEventListener('change',e=>{const b=e.target;const a=b.dataset&&b.dataset.act;if(!a)return;
@@ -516,6 +540,7 @@ document.addEventListener('change',e=>{const b=e.target;const a=b.dataset&&b.dat
 window.addEventListener('hashchange',()=>{swapA=null;render();scrollTo(0,0)});
 const ro=new ResizeObserver(()=>drawChart());ro.observe(document.body);
 render();
+sbLoad();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }
