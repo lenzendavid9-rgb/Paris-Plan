@@ -398,7 +398,7 @@ function fuel(min,t){
 
 /* ---------- Ansichten ---------- */
 let route='heute',sel=null,altOn={},swapA=null,wkSel=null,exSel=null,lastSw=null;
-const calUrl=(a,b)=>'shortcuts://run-shortcut?name='+encodeURIComponent('Paris Plan Tausch')+'&input=text&text='+encodeURIComponent(K(a)+'|'+K(b)+'|'+(b-a));
+const calUrl=(a,b)=>'shortcuts://run-shortcut?name='+encodeURIComponent('Paris Plan Tausch')+'&input=text&text='+encodeURIComponent(K(a)+'/'+K(b)+'/'+(b-a));
 const label=s=>{if(!s)return'Frei';const [ty,v]=s.tpl.split(':');if(ty==='gym'){const m=gmod(s.w,v);return m.skip?'Ruhetag':UNITS[v].n}if(ty==='run')return runInfo(s.w,+v).title;return'Ruhetag'};
 function head(){const t=todayN(),left=RN-t;return`<div class="top"><div><h1>Paris Plan</h1><div class="mute sm">Marathon · 04.04.2027 · Ziel 3:45–3:55</div></div><div class="cd">${left>0?`<b>${left}</b><span>Tage bis Paris</span>`:left===0?'<b>Heute!</b><span>Allez!</span>':'<b>✓</b><span>geschafft</span>'}</div></div>`}
 function wuList(ids){return ids.map(id=>{const w=WU[id];return`<div class="ex mini${F[id]?'':' nofig'}">${F[id]?`<div class="exfig">${fig(id)}</div>`:''}<div><h4>${w.n}</h4><p class="sm mute">${w.d}</p></div></div>`}).join('')}
@@ -485,7 +485,7 @@ function vMehr(){const kg=parseFloat(String(st.kg).replace(',','.'));const g=(a,
  h+=`<h2>Kalender</h2><div class="sec sm"><p>Nach dem Tauschen in der Wochenansicht erscheint der Knopf <b>„Im Kalender tauschen“</b>. Er startet den iPhone-Kurzbefehl <b>„Paris Plan Tausch“</b>, der die Termine in deinen Kalendern <b>GYM</b> und <b>Laufen</b> auf den neuen Tag verschiebt – mit gleicher Uhrzeit.</p>
  <details><summary>Kurzbefehl einmalig einrichten (ca. 10 Min.)</summary><div><p class="mute">Kurzbefehle-App öffnen → <b>+</b> → oben den Namen <b>Paris Plan Tausch</b> eintragen (genau so). Die Aktionen findest du jeweils über das Suchfeld unten.</p><ol class="steps">
  <li>Oben auf das <b>ⓘ</b> bzw. die Einstellungen: <b>„Teilen-Menü“/Eingabe empfangen</b> aktivieren, Typ <b>Text</b>. Bei „Keine Eingabe“: <b>Stopp</b>.</li>
- <li><b>Text teilen</b>: Kurzbefehl-Eingabe, Trennzeichen <b>Eigenes</b> → <code>|</code></li>
+ <li><b>Text aufteilen</b>: Kurzbefehl-Eingabe, Trennzeichen <b>Eigene</b> → <code>/</code></li>
  <li><b>Objekt aus Liste abrufen</b> → <b>Erstes Objekt</b>. Danach <b>Datumsangaben aus Eingabe abrufen</b>, dann <b>Variable festlegen</b> → Name <b>TagA</b>.</li>
  <li>Noch einmal <b>Objekt aus Liste abrufen</b> (Liste aus Schritt 2) → <b>Objekt am Index 2</b> → <b>Datumsangaben abrufen</b> → <b>Variable festlegen</b> <b>TagB</b>.</li>
  <li><b>Objekt aus Liste abrufen</b> (Liste aus Schritt 2) → <b>Letztes Objekt</b> → <b>Zahlen aus Eingabe abrufen</b> → <b>Variable festlegen</b> <b>Tage</b>.</li>
