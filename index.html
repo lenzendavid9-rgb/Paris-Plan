@@ -367,14 +367,14 @@ async function sbAuth(kind){const em=(document.getElementById('sbem')||{}).value
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbPull()});
 
 /* ---------- Logik ---------- */
-const ord=w=>st.order[w]||[0,1,2,3,4,5,6];
+const ord=w=>st.order[w]||(w>=5?[2,1,4,3,0,5,6]:[0,1,2,3,4,5,6]);
 const OP=['2027-01-13','2027-01-14','2027-01-15','2027-01-16','2027-01-17'];
 function sessOn(n){if(n<S0||n>RN)return null;const w=weekOf(n),d=n-S0-(w-1)*7,slot=ord(w)[d];if(OP.includes(K(n)))return{w,d,slot,tpl:'rest',op:1,base:n,key:K(n)+'_op'};return{w,d,slot,tpl:TPL[slot],base:S0+(w-1)*7+slot,key:K(n)+'_'+slot}}
 function gmod(w,u,form){let m;
  if(w===18)m=u==='push'?{sets:2,f:.8,note:'Rennwoche: locker, nichts Schweres.'}:{skip:1,note:'Rennwoche: heute kein Krafttraining. Beine schonen, gern 10 Min. dehnen.'};
  else if(w===17)m=u==='beine'?{sets:2,f:1,only:['monsterwalk','stepdown','tke','plank','beinheben'],note:'Taper: nur Stabi- und Bauchübungen, die Beine bleiben frisch.'}:{sets:2,f:.9,note:'Taper: 2 Sätze, etwa 10 % leichter.'};
  else if(w===16)m={sets:2,f:.9,note:'Taper beginnt: 2 Sätze, etwa 10 % leichter.'};
- else if(w===8)m=u==='beine'?{skip:1,note:'Woche nach der Zahn-OP: Beine heute auslassen. Erst wieder leicht reinkommen.'}:{sets:2,f:.8,note:'Woche nach der Zahn-OP: nur wenn Schwellung und Schmerzen weg sind. 2 Sätze, ca. 20 % leichter, nicht pressen, ruhig weiteratmen.'};
+ else if(w===8)m=u==='push'?{skip:1,note:'Woche nach der Zahn-OP: heute noch kein Krafttraining. Erst wieder leicht reinkommen.'}:{sets:2,f:.8,note:'Woche nach der Zahn-OP: nur wenn Schwellung und Schmerzen weg sind. 2 Sätze, ca. 20 % leichter, nicht pressen, ruhig weiteratmen.'};
  else if(DELOAD.includes(w))m={sets:2,f:.9,note:'Entlastungswoche: 2 Sätze, etwa 10 % leichter.'};
  else if(w>=13&&u==='beine')m={sets:2,f:1,note:'Spitzenwochen: Beine nur 2 Sätze mit 2–3 Wdh. im Tank. Der lange Lauf hat Vorrang.'};
  else m={sets:3,f:1,note:''};
